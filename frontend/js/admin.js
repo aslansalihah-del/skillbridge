@@ -213,9 +213,11 @@ async function loadDeveloper() {
 }
 $("#testMailForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  try { const r = await api("/admin/test-email", { method: "POST", body: { to: $("#testTo").value } });
-        toast(r.message, r.sent ? "" : "error"); }
-  catch (err) { toast(err.message, "error"); }
+  $("#mailResult").innerHTML = `<div class="muted small">Sending…</div>`;
+  try {
+    const r = await api("/admin/test-email", { method: "POST", body: { to: $("#testTo").value } });
+    $("#mailResult").innerHTML = `<div class="alert ${r.sent ? "green" : "red"} small">${esc(r.message)}</div>`;
+  } catch (err) { $("#mailResult").innerHTML = `<div class="alert red small">${esc(err.message)}</div>`; }
 });
 async function exportData() {
   try {

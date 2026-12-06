@@ -40,7 +40,9 @@ if IS_POSTGRES and JWT_SECRET == "dev-secret-change-me":
     raise RuntimeError("Set the JWT_SECRET environment variable before running online.")
 
 FRONTEND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "frontend")
-FRONTEND_URL = os.getenv("FRONTEND_URL", "http://127.0.0.1:5000").rstrip("/")
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://127.0.0.1:5000").strip().rstrip("/")
+if not FRONTEND_URL.startswith("http"):
+    FRONTEND_URL = "https://" + FRONTEND_URL  # "site.netlify.app" -> "https://site.netlify.app"
 STARTED_AT = time.time()
 VERSION = "1.0.0"
 
@@ -788,8 +790,9 @@ def admin_test_email():
     to = (body().get("to") or g.user["email"]).strip()
     sent = send_email(to, "SkillBridge test email",
                       "<p>✅ Email is working for <b>SkillBridge</b>.</p>", "Email is working for SkillBridge.")
-    return jsonify(sent=sent, mode=mail_mode(),
-                   message="Test email sent!" if sent else "Email not sent — check the email settings / server log.")
+    import mailer
+    return jsonify(sent=sent, mode=mail_mode(), detail=mailer.LAST_ERROR,
+                   message="Test email sent!" if sent else "Email not sent: " + (mailer.LAST_ERROR or "email is not set up."))
 
 
 @app.get("/api/admin/export")

@@ -27,17 +27,35 @@ def mail_mode():
     return "console"
 
 
+LAST_ERROR = ""  # shown in Admin -> Developer when a test email fails
+
+
 def send_email(to, subject, html, text=""):
     """Returns True if the email was sent, False if it was only printed / failed."""
+    global LAST_ERROR
+    LAST_ERROR = ""
     mode = mail_mode()
     try:
         if mode == "apps_script":
-            body = json.dumps({"secret": os.getenv("GMAIL_SCRIPT_SECRET", ""), "to": to,
+            url = os.getenv("GMAIL_SCRIPT_URL", "").strip()
+            body = json.dumps({"secret": os.getenv("GMAIL_SCRIPT_SECRET", "").strip(), "to": to,
                                "subject": subject, "html": html, "text": text or subject}).encode()
-            req = urllib.request.Request(os.getenv("GMAIL_SCRIPT_URL"), data=body,
-                                         headers={"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=20) as resp:
-                return b"ok" in resp.read().lower()
+            req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                answer = resp.read().decode("utf-8", errors="ignore").strip()
+            if answer.lower() == "ok":
+                return True
+            if answer.lower() == "denied":
+                LAST_ERROR = ("The script refused the request: GMAIL_SCRIPT_SECRET on Render doesn't match "
+                              "the SECRET word in the Apps Script code.")
+            elif "accounts.google.com" in answer or "<html" in answer.lower():
+                LAST_ERROR = ("Google showed a login/error page instead of running the script. In Apps Script "
+                              "use Deploy -> Manage deployments -> make sure 'Who has access' is 'Anyone', and "
+                              "that GMAIL_SCRIPT_URL is the Web app URL ending in /exec.")
+            else:
+                LAST_ERROR = "Unexpected reply from the script: " + answer[:150]
+            print(f"[mailer] {LAST_ERROR}")
+            return False
 
         if mode == "smtp":
             user = os.getenv("GMAIL_USER")
@@ -50,7 +68,10 @@ def send_email(to, subject, html, text=""):
                 server.sendmail(user, [to], msg.as_string())
             return True
     except Exception as e:  # never crash the request because of email
-        print(f"[mailer] failed to send via {mode}: {e}")
+        LAST_ERROR = f"{type(e).__name__}: {e}"
+        if mode == "apps_script" and "404" in str(e):
+            LAST_ERROR += " — GMAIL_SCRIPT_URL looks wrong; copy the Web app URL ending in /exec again."
+        print(f"[mailer] failed to send via {mode}: {LAST_ERROR}")
         return False
 
     print(f"\n[mailer] (console mode) To: {to}\nSubject: {subject}\n{text or html}\n")
