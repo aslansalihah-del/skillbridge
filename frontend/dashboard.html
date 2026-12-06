@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard · SkillBridge</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("sb_theme") || "dark";</script>
+</head>
+<body>
+  <main class="container stack">
+    <div class="row between">
+      <div>
+        <h1 id="hello">Dashboard</h1>
+        <p class="muted" style="margin:0">Your profile, skills and personalised suggestions.</p>
+      </div>
+      <a class="btn" href="tracker.html" id="qualifiedBtn" style="display:none">🎉 You're qualified — view</a>
+    </div>
+
+    <!-- quick stats -->
+    <div class="grid grid-4">
+      <div class="card"><div class="muted small">Your skills</div><div class="stat" id="sSkills">–</div></div>
+      <div class="card"><div class="muted small">Liked jobs</div><div class="stat" id="sLiked">–</div></div>
+      <div class="card"><div class="muted small">Dream jobs</div><div class="stat" id="sTargets">–</div></div>
+      <div class="card"><div class="muted small">Skills left to learn</div><div class="stat" id="sToLearn">–</div></div>
+    </div>
+
+    <div class="grid grid-2">
+      <!-- resume upload -->
+      <div class="card">
+        <div class="card-head"><h2>Resume</h2><span class="badge" id="resumeBadge">Not uploaded</span></div>
+        <p class="muted small" id="resumeInfo">Upload your resume (PDF) and we'll detect your skills automatically.</p>
+        <form id="uploadForm" class="row">
+          <input type="file" id="file" accept=".pdf,application/pdf" required style="flex:1;min-width:200px">
+          <button class="btn btn-primary" id="uploadBtn">Upload</button>
+        </form>
+        <div id="uploadMsg" style="margin-top:12px"></div>
+      </div>
+
+      <!-- skills -->
+      <div class="card">
+        <div class="card-head"><h2>My skills</h2><span class="muted small">Click × to remove</span></div>
+        <div class="tags" id="skills"></div>
+        <form id="addSkillForm" class="row" style="margin-top:14px">
+          <input id="newSkill" list="skillList" placeholder="Add a skill, e.g. Python" style="flex:1">
+          <datalist id="skillList"></datalist>
+          <button class="btn">Add</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <!-- skills to learn (from liked jobs) -->
+      <div class="card">
+        <div class="card-head"><h2>Skills you should learn</h2><span class="muted small">based on liked jobs</span></div>
+        <div id="toLearn" class="loader">Loading…</div>
+      </div>
+      <!-- liked jobs -->
+      <div class="card">
+        <div class="card-head"><h2>Liked jobs</h2><a href="jobs.html" class="small">Browse jobs →</a></div>
+        <div id="liked" class="loader">Loading…</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card-head"><h2>Recommended for you</h2><span class="muted small">match % + similarity to jobs you liked</span></div>
+      <div class="grid grid-3" id="recommended"></div>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

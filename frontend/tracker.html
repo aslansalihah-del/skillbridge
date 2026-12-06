@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skill Tracker · SkillBridge</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("sb_theme") || "dark";</script>
+</head>
+<body>
+  <main class="container stack">
+    <div>
+      <h1>Skill Tracker</h1>
+      <p class="muted" style="margin:0">Skills you need for your dream jobs. Mark them as you learn — when all are done, you're qualified.</p>
+    </div>
+
+    <!-- shown when the user is qualified -->
+    <div id="qualifiedBox"></div>
+
+    <div class="card">
+      <div class="row between" style="margin-bottom:8px">
+        <b>Overall progress</b><span id="progressText" class="muted small"></span>
+      </div>
+      <div class="progress"><div id="progressBar"></div></div>
+      <div class="small muted" style="margin-top:8px" id="targetsLine"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Skills to learn</h2>
+        <form id="addForm" class="row">
+          <input id="newSkill" placeholder="Add your own skill" style="width:200px">
+          <button class="btn btn-sm">Add</button>
+        </form>
+      </div>
+      <div id="items" class="loader">Loading…</div>
+    </div>
+  </main>
+
+  <!-- ATS resume form (modal) -->
+  <div class="modal-bg hidden" id="modal">
+    <form class="card modal" id="resumeForm">
+      <div class="card-head">
+        <h2>Confirm your resume details</h2>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeModal()">✕</button>
+      </div>
+      <div class="alert green small" style="margin-bottom:14px">
+        <b>✓ ATS-friendly format:</b> single column, standard headings, plain font, no tables, images or graphics —
+        so company Applicant Tracking Systems can read every word.
+      </div>
+      <div class="grid grid-2">
+        <div class="field"><label>Full name</label><input name="name" required></div>
+        <div class="field"><label>Target role</label><input name="target_role"></div>
+        <div class="field"><label>Email</label><input name="email" type="email"></div>
+        <div class="field"><label>Phone</label><input name="phone"></div>
+        <div class="field"><label>Location</label><input name="location" placeholder="e.g. Kochi, Kerala"></div>
+        <div class="field"><label>LinkedIn / Portfolio</label><input name="linkedin" placeholder="optional"></div>
+      </div>
+      <div class="field"><label>Professional summary</label><textarea name="summary"></textarea></div>
+      <div class="field"><label>Skills (comma separated)</label><textarea name="skills" style="min-height:60px"></textarea></div>
+      <div class="field"><label>Experience / Internships (one point per line)</label><textarea name="experience"></textarea></div>
+      <div class="field"><label>Projects (one point per line)</label><textarea name="projects"></textarea></div>
+      <div class="field"><label>Education</label><textarea name="education"></textarea></div>
+      <div class="field"><label>Certifications</label><textarea name="certifications" style="min-height:60px"></textarea></div>
+      <div class="row">
+        <button class="btn btn-primary" id="genBtn">Generate ATS-friendly resume (PDF)</button>
+        <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/tracker.js"></script>
+</body>
+</html>

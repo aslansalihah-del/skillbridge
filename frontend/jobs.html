@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jobs · SkillBridge</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("sb_theme") || "dark";</script>
+</head>
+<body>
+  <main class="container stack">
+    <div>
+      <h1>Jobs</h1>
+      <p class="muted" style="margin:0">Sorted by how well they match your skills. ✓ = you have it, ✕ = you need it.</p>
+    </div>
+
+    <form class="card grid grid-4" id="filters" style="align-items:end">
+      <div><label for="q">Search</label><input id="q" placeholder="Title, company or skill"></div>
+      <div><label for="location">Location</label><select id="location"><option value="">Any</option></select></div>
+      <div><label for="type">Job type</label>
+        <select id="type"><option value="">Any</option><option>Full-time</option><option>Part-time</option>
+          <option>Internship</option><option>Contract</option></select></div>
+      <div><label for="min">Minimum match</label>
+        <select id="min"><option value="0">Any</option><option value="25">25%+</option>
+          <option value="50">50%+</option><option value="75">75%+</option></select></div>
+    </form>
+
+    <p class="muted small" id="count"></p>
+    <div class="grid grid-2" id="jobs"><div class="loader">Loading jobs…</div></div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    requireLogin();
+    renderNav("jobs.html");
+    let locationsLoaded = false;
+
+    async function loadJobs() {
+      const p = new URLSearchParams({ q: $("#q").value, location: $("#location").value,
+                                      type: $("#type").value, min_match: $("#min").value });
+      try {
+        const data = await api("/jobs?" + p);
+        if (!locationsLoaded) {
+          $("#location").innerHTML += data.locations.map(l => `<option>${esc(l)}</option>`).join("");
+          locationsLoaded = true;
+        }
+        $("#count").textContent = `${data.jobs.length} job${data.jobs.length === 1 ? "" : "s"} found`;
+        $("#jobs").innerHTML = data.jobs.map(jobCard).join("") ||
+          `<div class="empty card">No jobs match these filters.</div>`;
+      } catch (e) { toast(e.message, "error"); }
+    }
+
+    let t;
+    $("#q").addEventListener("input", () => { clearTimeout(t); t = setTimeout(loadJobs, 300); });
+    ["#location", "#type", "#min"].forEach(s => $(s).addEventListener("change", loadJobs));
+    $("#filters").addEventListener("submit", e => { e.preventDefault(); loadJobs(); });
+    loadJobs();
+  </script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in · SkillBridge</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("sb_theme") || "dark";</script>
+</head>
+<body>
+  <div class="auth-wrap">
+    <form class="card auth-card" id="form">
+      <h1>Welcome back</h1>
+      <p class="muted">Log in to continue to SkillBridge.</p>
+      <div class="field"><label for="email">Email</label>
+        <input id="email" type="email" required autocomplete="email"></div>
+      <div class="field"><label for="password">Password</label>
+        <input id="password" type="password" required autocomplete="current-password"></div>
+      <div class="row between" style="margin-bottom:14px">
+        <span></span><a href="forgot.html" class="small">Forgot password?</a>
+      </div>
+      <div id="msg"></div>
+      <button class="btn btn-primary btn-block" id="btn">Log in</button>
+      <p class="muted small" style="margin-top:14px;text-align:center">No account? <a href="signup.html">Sign up</a></p>
+    </form>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    if (Session.token) location.href = "dashboard.html";
+    renderNav("");
+    $("#form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("#btn").disabled = true; $("#msg").innerHTML = "";
+      try {
+        const data = await api("/auth/login", { method: "POST",
+          body: { email: $("#email").value, password: $("#password").value } });
+        Session.save(data.token, data.user);
+        location.href = data.user.role === "admin" ? "admin.html" : "dashboard.html";
+      } catch (err) {
+        $("#msg").innerHTML = `<div class="alert red" style="margin-bottom:12px">${esc(err.message)}</div>`;
+      }
+      $("#btn").disabled = false;
+    });
+  </script>
+</body>
+</html>

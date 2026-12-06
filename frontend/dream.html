@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dream Job · SkillBridge</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("sb_theme") || "dark";</script>
+</head>
+<body>
+  <main class="container stack">
+    <div>
+      <h1>Dream Job</h1>
+      <p class="muted" style="margin:0">Type any job you want. We'll compare it with your skills and tell you exactly what to do next.</p>
+    </div>
+
+    <form class="card row" id="form">
+      <input id="title" list="roleList" placeholder="e.g. Data Analyst, Frontend Developer, Accountant" required style="flex:1;min-width:220px">
+      <datalist id="roleList"></datalist>
+      <button class="btn btn-primary" id="btn">Analyze</button>
+    </form>
+
+    <div id="result"></div>
+
+    <div class="card">
+      <div class="card-head"><h2>My dream jobs</h2><a class="small" href="tracker.html">Open skill tracker →</a></div>
+      <div id="targets" class="loader">Loading…</div>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/dream.js"></script>
+</body>
+</html>

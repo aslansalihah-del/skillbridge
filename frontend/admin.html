@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin · SkillBridge</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("sb_theme") || "dark";</script>
+</head>
+<body>
+  <main class="container">
+    <div class="row between" style="margin-bottom:16px">
+      <div>
+        <h1>Admin panel</h1>
+        <p class="muted" style="margin:0">Manage users, jobs, help desk, bot and developer settings.</p>
+      </div>
+      <span class="badge green" id="adminEmail"></span>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button data-tab="overview" class="active">Overview</button>
+      <button data-tab="users">Users</button>
+      <button data-tab="jobs">Jobs</button>
+      <button data-tab="tickets">Help tickets</button>
+      <button data-tab="faqs">Bot answers</button>
+      <button data-tab="settings">Site settings</button>
+      <button data-tab="developer">Developer</button>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section data-panel="overview" class="stack">
+      <div class="grid grid-4" id="statCards"></div>
+      <div class="grid grid-3">
+        <div class="card"><h3>Sign-ups (last 7 days)</h3><div class="bar-chart" id="signupChart"></div></div>
+        <div class="card"><h3>Most needed skills</h3><div id="topMissing"></div></div>
+        <div class="card"><h3>Most liked jobs</h3><div id="topLiked"></div></div>
+      </div>
+    </section>
+
+    <!-- USERS -->
+    <section data-panel="users" class="hidden stack">
+      <div class="row"><input id="userSearch" placeholder="Search name or email" style="max-width:320px"></div>
+      <div class="card table-wrap"><table>
+        <thead><tr><th>User</th><th>Role</th><th>Skills</th><th>Liked</th><th>Tracker</th><th>Joined</th><th>Actions</th></tr></thead>
+        <tbody id="usersBody"></tbody>
+      </table></div>
+    </section>
+
+    <!-- JOBS -->
+    <section data-panel="jobs" class="hidden stack">
+      <div class="row between"><input id="jobSearch" placeholder="Search jobs" style="max-width:320px">
+        <button class="btn btn-primary" onclick="openJob()">+ Add job</button></div>
+      <div class="card table-wrap"><table>
+        <thead><tr><th>Job</th><th>Location / type</th><th>Skills</th><th>Likes</th><th>Actions</th></tr></thead>
+        <tbody id="jobsBody"></tbody>
+      </table></div>
+    </section>
+
+    <!-- TICKETS -->
+    <section data-panel="tickets" class="hidden stack"><div id="ticketsList"></div></section>
+
+    <!-- FAQS -->
+    <section data-panel="faqs" class="hidden stack">
+      <div class="row between">
+        <p class="muted small" style="margin:0">The help-desk bot answers using these entries. It matches the user's words with the keywords.</p>
+        <button class="btn btn-primary" onclick="openFaq()">+ Add answer</button>
+      </div>
+      <div id="faqList"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section data-panel="settings" class="hidden">
+      <form class="card" id="settingsForm" style="max-width:620px">
+        <h2>Site settings</h2>
+        <div class="field row between"><div><b>Maintenance mode</b>
+          <div class="small muted">Only admins can use the site while this is on.</div></div>
+          <input type="checkbox" name="maintenance_mode"></div>
+        <div class="field row between"><div><b>Allow new sign-ups</b>
+          <div class="small muted">Turn off to stop new accounts being created.</div></div>
+          <input type="checkbox" name="allow_signups"></div>
+        <div class="field"><label>Announcement banner (shown on every page, leave empty to hide)</label>
+          <input name="announcement" placeholder="e.g. New jobs added this week!"></div>
+        <div class="grid grid-2">
+          <div class="field"><label>Max resume size (MB)</label><input name="max_resume_mb" type="number" min="1" max="10"></div>
+          <div class="field"><label>Help-desk bot name</label><input name="bot_name"></div>
+        </div>
+        <button class="btn btn-primary">Save settings</button>
+      </form>
+    </section>
+
+    <!-- DEVELOPER -->
+    <section data-panel="developer" class="hidden stack">
+      <div class="grid grid-2">
+        <div class="card"><h3>System</h3><div id="sysInfo" class="small"></div></div>
+        <div class="card stack">
+          <div><h3>Email (Gmail)</h3>
+            <p class="small muted" id="mailInfo"></p>
+            <form class="row" id="testMailForm"><input id="testTo" type="email" placeholder="Send test to…" style="flex:1">
+              <button class="btn">Send test email</button></form></div>
+          <div><h3>Data</h3>
+            <div class="row"><button class="btn" onclick="exportData()">⬇ Export all data (JSON)</button>
+              <button class="btn btn-danger" onclick="clearActivity()">Clear activity log</button></div></div>
+          <div><h3>Database tables</h3><div id="tables" class="small"></div></div>
+        </div>
+      </div>
+      <div class="card"><h3>API endpoints</h3><div id="routes" class="mono small" style="columns:2;column-gap:24px"></div></div>
+      <div class="card table-wrap"><h3>Activity log (latest 200)</h3><table>
+        <thead><tr><th>Time (UTC)</th><th>User</th><th>Action</th><th>Details</th></tr></thead>
+        <tbody id="activityBody"></tbody></table></div>
+    </section>
+  </main>
+
+  <!-- job modal -->
+  <div class="modal-bg hidden" id="jobModal">
+    <form class="card modal" id="jobForm">
+      <div class="card-head"><h2 id="jobModalTitle">Add job</h2>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeModals()">✕</button></div>
+      <input type="hidden" name="id">
+      <div class="grid grid-2">
+        <div class="field"><label>Title</label><input name="title" required></div>
+        <div class="field"><label>Company</label><input name="company" required></div>
+        <div class="field"><label>Location</label><input name="location"></div>
+        <div class="field"><label>Type</label><select name="job_type"><option>Full-time</option><option>Part-time</option>
+          <option>Internship</option><option>Contract</option></select></div>
+        <div class="field"><label>Salary</label><input name="salary"></div>
+      </div>
+      <div class="field"><label>Skills (comma separated)</label><input name="skills" required placeholder="Python, SQL, Git"></div>
+      <div class="field"><label>Description</label><textarea name="description"></textarea></div>
+      <button class="btn btn-primary">Save job</button>
+    </form>
+  </div>
+
+  <!-- faq modal -->
+  <div class="modal-bg hidden" id="faqModal">
+    <form class="card modal" id="faqForm">
+      <div class="card-head"><h2>Bot answer</h2>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeModals()">✕</button></div>
+      <input type="hidden" name="id">
+      <div class="field"><label>Question</label><input name="question" required></div>
+      <div class="field"><label>Keywords (words users might type)</label><input name="keywords" required placeholder="resume upload pdf"></div>
+      <div class="field"><label>Answer</label><textarea name="answer" required></textarea></div>
+      <button class="btn btn-primary">Save</button>
+    </form>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

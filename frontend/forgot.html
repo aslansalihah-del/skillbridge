@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forgot password · SkillBridge</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("sb_theme") || "dark";</script>
+</head>
+<body>
+  <div class="auth-wrap">
+    <form class="card auth-card" id="form">
+      <h1>Forgot password?</h1>
+      <p class="muted">Enter your email and we'll send a reset link to your Gmail inbox.</p>
+      <div class="field"><label for="email">Email</label>
+        <input id="email" type="email" required autocomplete="email"></div>
+      <div id="msg"></div>
+      <button class="btn btn-primary btn-block" id="btn">Send reset link</button>
+      <p class="muted small" style="margin-top:14px;text-align:center"><a href="login.html">← Back to log in</a></p>
+    </form>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    renderNav("");
+    $("#form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("#btn").disabled = true;
+      try {
+        const data = await api("/auth/forgot", { method: "POST", body: { email: $("#email").value } });
+        $("#msg").innerHTML = `<div class="alert green" style="margin-bottom:12px">${esc(data.message)}
+          ${data.dev_link ? `<br><br><span class="small">Local test mode (no email set up):
+          <a href="${esc(data.dev_link)}">open reset link</a></span>` : ""}</div>`;
+      } catch (err) {
+        $("#msg").innerHTML = `<div class="alert red" style="margin-bottom:12px">${esc(err.message)}</div>`;
+      }
+      $("#btn").disabled = false;
+    });
+  </script>
+</body>
+</html>

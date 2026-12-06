@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reset password · SkillBridge</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("sb_theme") || "dark";</script>
+</head>
+<body>
+  <div class="auth-wrap">
+    <form class="card auth-card" id="form">
+      <h1>Choose a new password</h1>
+      <p class="muted">The link from your email is valid for 30 minutes.</p>
+      <div class="field"><label for="p1">New password</label>
+        <input id="p1" type="password" minlength="6" required autocomplete="new-password"></div>
+      <div class="field"><label for="p2">Confirm password</label>
+        <input id="p2" type="password" minlength="6" required autocomplete="new-password"></div>
+      <div id="msg"></div>
+      <button class="btn btn-primary btn-block" id="btn">Change password</button>
+    </form>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    renderNav("");
+    const token = new URLSearchParams(location.search).get("token");
+    if (!token) $("#msg").innerHTML = `<div class="alert red" style="margin-bottom:12px">Missing reset token. Use the link from your email.</div>`;
+    $("#form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if ($("#p1").value !== $("#p2").value) {
+        $("#msg").innerHTML = `<div class="alert red" style="margin-bottom:12px">Passwords don't match.</div>`;
+        return;
+      }
+      $("#btn").disabled = true;
+      try {
+        const data = await api("/auth/reset", { method: "POST", body: { token, password: $("#p1").value } });
+        $("#msg").innerHTML = `<div class="alert green" style="margin-bottom:12px">${esc(data.message)}
+          <a href="login.html">Log in →</a></div>`;
+        $("#form").querySelectorAll("input").forEach(i => i.disabled = true);
+        return;
+      } catch (err) {
+        $("#msg").innerHTML = `<div class="alert red" style="margin-bottom:12px">${esc(err.message)}</div>`;
+      }
+      $("#btn").disabled = false;
+    });
+  </script>
+</body>
+</html>

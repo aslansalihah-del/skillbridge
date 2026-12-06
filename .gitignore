@@ -1,0 +1,8 @@
+# secrets & local data — never upload these
+.env
+backend/skillbridge.db
+__pycache__/
+*.pyc
+.venv/
+venv/
+.netlify/

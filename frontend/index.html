@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillBridge — From your resume to your dream job</title>
+  <meta name="description" content="Upload your resume, find matching jobs, see your skill gaps and get an ATS-friendly resume.">
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("sb_theme") || "dark";</script>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <span class="badge green">Resume-based job matching</span>
+      <h1 style="margin-top:14px">Bridge the gap between your resume and your dream job.</h1>
+      <p>Upload your resume, see how well you match real jobs, learn exactly which skills you're missing,
+         track your progress — and get an ATS-friendly resume when you're ready.</p>
+      <div class="row" style="margin-top:22px">
+        <a class="btn btn-primary" href="signup.html">Get started — it's free</a>
+        <a class="btn" href="login.html">I have an account</a>
+      </div>
+    </section>
+
+    <section class="grid grid-4" style="margin-top:20px">
+      <div class="card"><div class="step-num">1</div><h3>Upload resume</h3>
+        <p class="muted small">We read your PDF and detect your skills automatically.</p></div>
+      <div class="card"><div class="step-num">2</div><h3>Match jobs</h3>
+        <p class="muted small">Every job shows a match % and the skills you have or miss.</p></div>
+      <div class="card"><div class="step-num">3</div><h3>Close the gap</h3>
+        <p class="muted small">Enter your dream job, get what to learn and where — then track it.</p></div>
+      <div class="card"><div class="step-num">4</div><h3>Get job-ready</h3>
+        <p class="muted small">Once qualified, generate an ATS-friendly resume in one click.</p></div>
+    </section>
+
+    <p class="muted small" style="margin-top:50px;text-align:center">SkillBridge · College mini project</p>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    if (Session.token) location.href = "dashboard.html";
+    renderNav("");
+  </script>
+</body>
+</html>

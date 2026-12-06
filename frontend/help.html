@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Help Desk · SkillBridge</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("sb_theme") || "dark";</script>
+</head>
+<body>
+  <main class="container stack">
+    <div>
+      <h1>Help Desk</h1>
+      <p class="muted" style="margin:0">Ask our bot anything. If it can't help, raise a ticket and the admin will reply.</p>
+    </div>
+
+    <div class="grid grid-2">
+      <!-- chatbot -->
+      <div class="card chat">
+        <div class="card-head"><h2 id="botName">SkillBot</h2><span class="badge green">online</span></div>
+        <div class="chat-log" id="log"></div>
+        <form class="row" id="chatForm">
+          <input id="msg" placeholder="Type your question…" autocomplete="off" style="flex:1">
+          <button class="btn btn-primary">Send</button>
+        </form>
+      </div>
+
+      <!-- tickets -->
+      <div class="stack">
+        <form class="card" id="ticketForm">
+          <h2>Raise a ticket</h2>
+          <div class="field"><label for="subject">Subject</label><input id="subject" required maxlength="150"></div>
+          <div class="field"><label for="message">Message</label><textarea id="message" required></textarea></div>
+          <button class="btn btn-primary">Send to admin</button>
+        </form>
+        <div class="card">
+          <h2>My tickets</h2>
+          <div id="tickets" class="loader">Loading…</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    requireLogin();
+    renderNav("help.html");
+
+    function addMsg(text, who, suggestions = []) {
+      const div = document.createElement("div");
+      div.className = "msg " + who;
+      div.textContent = text;
+      $("#log").appendChild(div);
+      if (suggestions.length) {
+        const chips = document.createElement("div");
+        chips.className = "chips";
+        suggestions.forEach(q => {
+          const b = document.createElement("button");
+          b.className = "btn btn-sm"; b.type = "button"; b.textContent = q;
+          b.onclick = () => ask(q);
+          chips.appendChild(b);
+        });
+        $("#log").appendChild(chips);
+      }
+      $("#log").scrollTop = $("#log").scrollHeight;
+    }
+
+    async function ask(text) {
+      addMsg(text, "me");
+      try {
+        const r = await api("/chat", { method: "POST", body: { message: text } });
+        addMsg(r.answer, "bot", r.suggestions || []);
+        if (!r.matched) { $("#subject").value = text.slice(0, 150); }
+      } catch (e) { addMsg("⚠️ " + e.message, "bot"); }
+    }
+
+    $("#chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const t = $("#msg").value.trim();
+      if (!t) return;
+      $("#msg").value = "";
+      ask(t);
+    });
+
+    async function loadTickets() {
+      const d = await api("/tickets");
+      $("#tickets").className = "";
+      $("#tickets").innerHTML = d.tickets.length ? d.tickets.map(t => `
+        <div class="list-item">
+          <div class="row between"><b>${esc(t.subject)}</b>
+            <span class="badge ${t.status === "open" ? "amber" : "green"}">${esc(t.status)}</span></div>
+          <div class="small muted">${fmtDate(t.created_at)}</div>
+          <p class="small" style="margin:6px 0 0">${esc(t.message)}</p>
+          ${t.admin_reply ? `<div class="alert green small" style="margin-top:8px"><b>Admin:</b> ${esc(t.admin_reply)}</div>` : ""}
+        </div>`).join("")
+        : `<div class="empty">No tickets yet.</div>`;
+    }
+
+    $("#ticketForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const r = await api("/tickets", { method: "POST",
+          body: { subject: $("#subject").value, message: $("#message").value } });
+        toast(r.message);
+        e.target.reset();
+        loadTickets();
+      } catch (err) { toast(err.message, "error"); }
+    });
+
+    api("/public/settings").then(s => {
+      $("#botName").textContent = s.bot_name;
+      addMsg(`Hi! I'm ${s.bot_name} 👋 How can I help you today?`, "bot",
+        ["How do I upload my resume?", "How is the match % calculated?", "What is the ATS-friendly resume?"]);
+    }).catch(() => addMsg("Hi! How can I help you today?", "bot"));
+    loadTickets().catch(e => toast(e.message, "error"));
+  </script>
+</body>
+</html>
