@@ -125,6 +125,27 @@ def health():
     return jsonify(status="ok", version=VERSION, time=now())
 
 
+_SELFTEST = {}
+
+
+@app.get("/api/selftest")
+def selftest():
+    """Reads the bundled sample photo + Word resume to prove file reading / OCR works on this server.
+    The result is remembered, so it only does the heavy work once per server start."""
+    if not _SELFTEST:
+        folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "selftest")
+        for name in ("resume.docx", "photo.jpg"):
+            started = time.time()
+            try:
+                with open(os.path.join(folder, name), "rb") as fh:
+                    parsed = parse_resume(fh.read(), name)
+                _SELFTEST[name] = {"ok": len(parsed["skills"]) >= 5, "name": parsed["name"],
+                                   "skills": parsed["skills"], "seconds": round(time.time() - started, 1)}
+            except Exception as e:
+                _SELFTEST[name] = {"ok": False, "error": f"{type(e).__name__}: {e}"[:300]}
+    return jsonify(_SELFTEST)
+
+
 @app.get("/api/public/settings")
 def public_settings():
     return jsonify(announcement=get_setting("announcement"),
