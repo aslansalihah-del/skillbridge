@@ -313,6 +313,38 @@ def upload_resume():
     return jsonify(detected=parsed["skills"], skills=skills, parsed=parsed)
 
 
+@app.get("/api/resumes")
+@login_required()
+def my_resumes():
+    rows = query("SELECT id, file_name, skills, uploaded_at FROM resumes WHERE user_id = ? ORDER BY id DESC",
+                 (g.user["id"],))
+    for r in rows:
+        r["skills"] = split_skills(r["skills"])
+    return jsonify(resumes=rows)
+
+
+@app.delete("/api/resumes/<int:resume_id>")
+@login_required()
+def delete_resume(resume_id):
+    """Delete an uploaded resume (e.g. uploaded by mistake) and the skills it added.
+    Skills are KEPT if another remaining resume also has them or the user marked them learned."""
+    r = query("SELECT * FROM resumes WHERE id = ? AND user_id = ?", (resume_id, g.user["id"]), one=True)
+    if not r:
+        return jsonify(error="Resume not found."), 404
+    query("DELETE FROM resumes WHERE id = ?", (resume_id,), commit=True)
+
+    keep = set()
+    for other in query("SELECT skills FROM resumes WHERE user_id = ?", (g.user["id"],)):
+        keep |= lower_set(split_skills(other["skills"]))
+    keep |= {row["skill"].lower() for row in query(
+        "SELECT skill FROM skill_tracker WHERE user_id = ? AND status = 'learned'", (g.user["id"],))}
+    from_this = lower_set(split_skills(r["skills"])) - keep
+    remaining = [s for s in user_skills() if s.lower() not in from_this]
+    skills = save_skills(g.user["id"], remaining)
+    log("resume_deleted", f"{r['file_name']} ({len(from_this)} skills removed)")
+    return jsonify(ok=True, removed=sorted(from_this), skills=skills)
+
+
 # ---------------------------------------------------------------------------
 # Jobs, likes, suggestions
 # ---------------------------------------------------------------------------

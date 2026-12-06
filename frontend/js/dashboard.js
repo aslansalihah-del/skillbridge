@@ -64,13 +64,47 @@ $("#uploadForm").addEventListener("submit", async (e) => {
     const data = await api("/resume", { method: "POST", form });
     $("#uploadMsg").innerHTML = `<div class="alert green">Found <b>${data.detected.length}</b> skills:
       ${data.detected.map(esc).join(", ") || "none"}.</div>`;
+    $("#file").value = "";
     await loadProfile();
+    loadUploads();
     loadSuggestions();
   } catch (err) {
     $("#uploadMsg").innerHTML = `<div class="alert red">${esc(err.message)}</div>`;
   }
   $("#uploadBtn").disabled = false;
 });
+
+// ---------- uploaded resumes (with delete) ----------
+let resumes = [];
+async function loadUploads() {
+  resumes = (await api("/resumes")).resumes;
+  if (!resumes.length) {
+    $("#uploads").innerHTML = "";
+    $("#resumeBadge").textContent = "Not uploaded";
+    $("#resumeBadge").className = "badge";
+    $("#resumeInfo").textContent = "Upload your resume and we'll detect your skills automatically.";
+    return;
+  }
+  $("#uploads").innerHTML = `<div class="small muted" style="margin-bottom:4px">Your uploads</div>` +
+    resumes.map((r, i) => `
+      <div class="list-item row between">
+        <div><b class="small">${esc(r.file_name)}</b>
+          <div class="small muted">${fmtDate(r.uploaded_at)} · ${r.skills.length} skills found</div></div>
+        <button class="btn btn-sm btn-danger" onclick="deleteResume(${i})">Delete</button>
+      </div>`).join("");
+}
+
+async function deleteResume(index) {
+  const r = resumes[index];
+  if (!confirm(`Delete "${r.file_name}"?\n\nSkills found only in this file will also be removed from your profile ` +
+               `(skills you marked as learned, or that are in another upload, are kept).`)) return;
+  try {
+    const res = await api(`/resumes/${r.id}`, { method: "DELETE" });
+    toast(res.removed.length ? `Deleted. Removed ${res.removed.length} skill(s).` : "Resume deleted.");
+    $("#uploadMsg").innerHTML = "";
+    await Promise.all([loadProfile(), loadUploads(), loadSuggestions()]);
+  } catch (e) { toast(e.message, "error"); }
+}
 
 async function loadSuggestions() {
   const [sug, liked] = await Promise.all([api("/suggestions"), api("/liked")]);
@@ -108,4 +142,5 @@ api("/roles").then(r => {
 }).catch(() => {});
 
 loadProfile().catch(e => toast(e.message, "error"));
+loadUploads().catch(e => toast(e.message, "error"));
 loadSuggestions().catch(e => toast(e.message, "error"));
