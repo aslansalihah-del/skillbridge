@@ -29,6 +29,7 @@ import chatbot  # noqa: E402
 from auth import (ADMIN_EMAIL, JWT_SECRET, check_password, get_setting, hash_password,  # noqa: E402
                   login_required, make_token)
 from db import IS_POSTGRES, close_db, init_db, now, query  # noqa: E402
+from file_reader import SUPPORTED as SUPPORTED_FILES  # noqa: E402
 from mailer import mail_mode, reset_email, send_email  # noqa: E402
 from matcher import analyze_target, lower_set, match_job, split_skills, suggestions  # noqa: E402
 from resume_builder import build_resume_pdf  # noqa: E402
@@ -259,19 +260,23 @@ def update_me():
 def upload_resume():
     f = request.files.get("resume")
     if not f or not f.filename:
-        return jsonify(error="Please choose a PDF file."), 400
-    if not f.filename.lower().endswith((".pdf", ".txt")):
-        return jsonify(error="Only PDF files are supported."), 400
+        return jsonify(error="Please choose your resume file."), 400
+    if not f.filename.lower().endswith(SUPPORTED_FILES):
+        return jsonify(error="This file type isn't supported. Use PDF, Word (.docx/.doc), "
+                             ".odt, .rtf, .txt or an image (PNG, JPG, WEBP, HEIC...)."), 400
     data = f.read()
     max_mb = float(get_setting("max_resume_mb", "5") or 5)
     if len(data) > max_mb * 1024 * 1024:
         return jsonify(error=f"File is too big. Maximum size is {max_mb:g} MB."), 400
     try:
         parsed = parse_resume(data, f.filename)
-    except Exception:
-        return jsonify(error="Could not read this PDF. Try exporting it again as a normal PDF."), 400
-    if not parsed["text"].strip():
-        return jsonify(error="No text found. Scanned/image PDFs can't be read — please upload a text PDF."), 400
+    except Exception as e:
+        print(f"[resume] could not read {f.filename}: {e!r}")
+        return jsonify(error="Could not read this file. It may be damaged or password-protected — "
+                             "try saving it again as PDF or Word."), 400
+    if len(parsed["text"].strip()) < 20:
+        return jsonify(error="We couldn't find any text in this file. If it's a photo, make sure it's "
+                             "clear, well lit and not blurry."), 400
 
     text = parsed.pop("text")
     query("INSERT INTO resumes (user_id, file_name, raw_text, parsed_json, skills, uploaded_at) "

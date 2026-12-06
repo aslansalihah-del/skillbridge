@@ -54,6 +54,11 @@ A: `pypdf` extracts the text from the PDF. Then we search it for ~100 known skil
 spellings (e.g. "ReactJS" → React) using **regular expressions with whole-word matching**, so "Java" doesn't
 match inside "JavaScript".
 
+**Q: Which resume formats can users upload?**
+A: PDF, Word (.docx and old .doc), .odt, .rtf, .txt, and images (PNG, JPG, WEBP, HEIC) or scanned PDFs.
+Text files are read directly; images go through **OCR** (Optical Character Recognition) using RapidOCR,
+a free engine that runs inside our Python server — no paid API.
+
 **Q: How is the match percentage calculated?**
 A: `match % = (number of job skills the user has ÷ total skills the job requires) × 100`.
 

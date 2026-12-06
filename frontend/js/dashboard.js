@@ -57,7 +57,9 @@ $("#uploadForm").addEventListener("submit", async (e) => {
   const form = new FormData();
   form.append("resume", file);
   $("#uploadBtn").disabled = true;
-  $("#uploadMsg").innerHTML = `<div class="muted small">Reading your resume…</div>`;
+  const isImage = /\.(png|jpe?g|webp|bmp|tiff?|gif|heic|heif)$/i.test(file.name);
+  $("#uploadMsg").innerHTML = `<div class="muted small">Reading your resume…
+    ${isImage ? "Photos are read with OCR (text recognition), so this can take up to a minute — please wait." : ""}</div>`;
   try {
     const data = await api("/resume", { method: "POST", form });
     $("#uploadMsg").innerHTML = `<div class="alert green">Found <b>${data.detected.length}</b> skills:

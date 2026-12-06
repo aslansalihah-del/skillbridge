@@ -31,7 +31,7 @@ Students and job seekers often don't know:
 |---|---|---|
 | 1 | Sign up / Log in | Secure accounts (bcrypt-hashed passwords, JWT login tokens) |
 | 2 | Forgot password | Reset link sent to the user's Gmail, valid 30 minutes, single use |
-| 3 | Resume upload | PDF is read on the server; skills, name, email, phone and sections are extracted |
+| 3 | Resume upload (any format) | PDF, Word (.docx/.doc), .odt, .rtf, .txt **and photos/screenshots** (PNG, JPG, WEBP, HEIC…) and scanned PDFs via OCR. Skills, name, email, phone and sections are extracted |
 | 4 | Skill profile | Detected skills shown as tags; user can add/remove skills |
 | 5 | Job matching | 40 jobs with match %, ✓ skills you have, ✕ skills you need; search & filters |
 | 6 | Like jobs | Saved per user in the database |
@@ -64,7 +64,7 @@ Students and job seekers often don't know:
 | Frontend | HTML, CSS, JavaScript (no framework) | Netlify |
 | Backend | Python 3 + Flask (REST API) | Render |
 | Database | PostgreSQL | Supabase |
-| Libraries | bcrypt, PyJWT, pypdf (read PDFs), fpdf2 (create PDFs), psycopg2, flask-cors | |
+| Libraries | bcrypt, PyJWT, pypdf + pypdfium2 (PDFs), olefile (old Word), RapidOCR + Pillow (photos), fpdf2 (create PDFs), psycopg2, flask-cors | |
 | Email | Gmail (SMTP app password or Google Apps Script) | |
 
 ## 5. Architecture
@@ -103,6 +103,10 @@ settings (key PK, value)                               -- admin site settings
 Full SQL: [`backend/schema.sql`](backend/schema.sql)
 
 ## 7. How the logic works (simple rules)
+
+**Reading the file** (`file_reader.py`) – PDF text is read with pypdf; Word .docx/.odt files are zip
+files whose text lives in XML; old .doc files are read through their "piece table"; RTF codes are
+stripped; photos and scanned PDFs go through **OCR** (RapidOCR, a free engine running inside the server).
 
 **Skill detection** – the resume text is searched for ~100 known skills and their spellings
 (e.g. "reactjs" → React) using whole-word matching (`skills_data.py`, `resume_parser.py`).

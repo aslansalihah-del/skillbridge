@@ -29,9 +29,12 @@
       <!-- resume upload -->
       <div class="card">
         <div class="card-head"><h2>Resume</h2><span class="badge" id="resumeBadge">Not uploaded</span></div>
-        <p class="muted small" id="resumeInfo">Upload your resume (PDF) and we'll detect your skills automatically.</p>
+        <p class="muted small" id="resumeInfo">Upload your resume and we'll detect your skills automatically.</p>
+        <p class="muted small" style="margin-top:-6px">Accepted: PDF, Word (.docx / .doc), .odt, .rtf, .txt,
+          or a photo / screenshot (PNG, JPG, WEBP, HEIC).</p>
         <form id="uploadForm" class="row">
-          <input type="file" id="file" accept=".pdf,application/pdf" required style="flex:1;min-width:200px">
+          <input type="file" id="file" required style="flex:1;min-width:200px"
+            accept=".pdf,.docx,.doc,.odt,.rtf,.txt,.md,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,.gif,.heic,.heif,image/*">
           <button class="btn btn-primary" id="uploadBtn">Upload</button>
         </form>
         <div id="uploadMsg" style="margin-top:12px"></div>

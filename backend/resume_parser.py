@@ -1,30 +1,22 @@
 """
 resume_parser.py
 -----------------
-Reads a resume PDF and pulls out:
+Reads a resume (PDF, Word, image ... see file_reader.py) and pulls out:
   * skills  (by searching the text for every skill/alias in skills_data.SKILLS)
   * name, email, phone
   * sections (summary, education, experience, projects, certifications)
 """
-import io
 import re
 
-from pypdf import PdfReader
-
+from file_reader import extract_text
 from skills_data import SKILLS, CASE_SENSITIVE_SKILLS
 
 
-def extract_text(file_bytes, filename=""):
-    """Get plain text out of a PDF (or a .txt file)."""
-    if filename.lower().endswith(".txt"):
-        return file_bytes.decode("utf-8", errors="ignore")
-    reader = PdfReader(io.BytesIO(file_bytes))
-    return "\n".join((page.extract_text() or "") for page in reader.pages)
-
-
 def _alias_pattern(alias):
-    # Match the alias as a whole word: "java" must not match inside "javascript"
-    return re.compile(r"(?<![A-Za-z0-9+#])" + re.escape(alias) + r"(?![A-Za-z0-9+#])", re.IGNORECASE)
+    # Match the alias as a whole word: "java" must not match inside "javascript".
+    # Spaces are optional because OCR (photos) sometimes joins words: "ProblemSolving".
+    words = [re.escape(w) for w in alias.split()]
+    return re.compile(r"(?<![A-Za-z0-9+#])" + r"\s*".join(words) + r"(?![A-Za-z0-9+#])", re.IGNORECASE)
 
 
 _PATTERNS = {name: [_alias_pattern(a) for a in aliases] for name, aliases in SKILLS.items()}
@@ -79,6 +71,7 @@ def parse_resume(file_bytes, filename=""):
     for line in lines[:5]:
         if "@" not in line and not re.search(r"\d{5,}", line) and 1 <= len(line.split()) <= 5:
             name = line.title() if line.isupper() else line
+            name = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", name)  # "ArjunMenon" -> "Arjun Menon"
             break
 
     sections = split_sections(text)

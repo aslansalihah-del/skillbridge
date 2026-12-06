@@ -72,7 +72,7 @@ Render's free plan blocks normal email ports, so use **Option A** online.
    |---|---|
    | Root Directory | `backend` |
    | Runtime | Python 3 |
-   | Build Command | `pip install -r requirements.txt` |
+   | Build Command | `bash build.sh` |
    | Start Command | `gunicorn app:app` |
    | Instance Type | **Free** |
 3. **Environment Variables** → add:

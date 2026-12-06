@@ -138,9 +138,10 @@ JOBS = [
 
 
 FAQS = [
-    dict(keywords="upload resume pdf file cv",
+    dict(keywords="upload resume pdf file cv word docx doc image photo png jpg format",
          question="How do I upload my resume?",
-         answer="Go to Dashboard → 'Upload resume', choose your PDF and click Upload. "
+         answer="Go to Dashboard → Resume, choose your file and click Upload. You can use PDF, Word "
+                "(.docx / .doc), .odt, .rtf, .txt, or even a clear photo or screenshot (PNG, JPG, HEIC). "
                 "Your skills are detected automatically and you can edit them anytime."),
     dict(keywords="match percentage percent score calculated",
          question="How is the match % calculated?",
